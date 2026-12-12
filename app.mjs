@@ -18,7 +18,7 @@ function locked(){return trigger.state!=="idle"||!!manual;}
 function busy(){return connecting||closing||!!operation;}
 function updateButtons(){
   const live=!!source&&!busy();
-  $("connect").disabled=!!source||busy();$("demo").disabled=!!source||busy();$("disconnect").disabled=(!source&&!connecting)||closing;
+  $("connect").disabled=!!source||busy();$("demo").disabled=!!source||busy();$("disconnect").disabled=!source||closing||connecting;
   $("baud").disabled=!!source||busy();
   for(const id of ["mode","range","rate","applyMode","applyRate"])$(id).disabled=!live||locked();
   $("applyRate").disabled=!live||locked()||source==="demo";
@@ -59,6 +59,7 @@ function cancelActive(reason){
   if(activeTrigger()){trigger.cancel();preview=null;renderCapture();}
   if(manual)stopManual(reason);
   if(reason)notice(reason,true);
+  renderSession();
 }
 function ingest(t,reading){
   if(currentMode!==reading.mode){
@@ -208,7 +209,11 @@ function renderCapture(){
   const pending=trigger.pending||preview,points=activeTrigger()?trigger.samples:pending?.samples||[];
   draw($("captureChart"),points,{triggerLine:true});
   let summary=pending;
-  if(activeTrigger()&&points.length)summary=summarize(trigger.name,points,0,trigger.mode,trigger.source);
+  if(activeTrigger()&&points.length){
+    let min=Infinity,max=-Infinity;
+    for(const p of points){min=Math.min(min,p.value);max=Math.max(max,p.value);}
+    summary={min_value:min,max_value:max,final_value:points.at(-1).value,duration_s:Math.max(0,points.at(-1).time_s)};
+  }
   $("capMin").textContent=fmt(summary?.min_value);$("capMax").textContent=fmt(summary?.max_value);
   $("capFinal").textContent=fmt(summary?.final_value);$("capDuration").textContent=summary?summary.duration_s.toFixed(2)+" s":"—";
 }
