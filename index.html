@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820"><title>VoltScope Web | UPStation Games</title>
+<link rel="stylesheet" href="./style.css"><link rel="manifest" href="./manifest.webmanifest">
+</head>
+<body>
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true">∿</span><div><h1>VoltScope <span>Web</span></h1><small>UPSTATION GAMES / BENCH TOOLS</small></div></div><div class="top-right"><span class="tag">v0.1.0 · ALPHA</span><a href="https://github.com/lucasmelo735-lgtm/voltscope-web">GitHub ↗</a></div></header>
+<main>
+<section class="connection panel" aria-label="Conexão">
+<div class="identity"><span id="dot" class="dot"></span><div><strong id="connection">Desconectado</strong><small id="device">OWON XDM1041 / XDM1241 / XDM2041 (experimental)</small></div></div>
+<div class="connection-actions"><label>Baud rate<select id="baud"><option>115200</option><option>57600</option><option>38400</option><option>19200</option><option>9600</option></select></label><button id="connect" class="primary">Conectar USB</button><button id="demo">Simulação</button><button id="disconnect" disabled>Desconectar</button></div>
+</section>
+<p id="notice" role="status" aria-live="polite">Use Chrome ou Edge no computador. O acesso serial requer HTTPS ou localhost.</p>
+<div class="workspace">
+<section class="panel instrument">
+<div class="section-title"><h2>Multímetro</h2><span class="tag" id="liveMode">—</span></div>
+<div class="meter"><span class="meter-label" id="readingLabel">LEITURA ATUAL</span><div><span id="reading">—</span><span id="unit"></span></div><small id="sampleRate">0 amostras/s</small></div>
+<div class="controls"><label>Função<select id="mode"></select></label><label>Escala<select id="range"></select></label><button id="applyMode" disabled>Aplicar</button><label>Velocidade<select id="rate"><option value="S">Lenta</option><option value="M">Média</option><option value="F" selected>Rápida</option></select></label><button id="applyRate" disabled>Aplicar taxa</button></div>
+<p class="hint">A alteração de função é explícita. Confira as pontas de prova antes de selecionar corrente ou resistência.</p>
+<div class="section-title graph-title"><h2>Gráfico em tempo real</h2><div class="inline"><label class="inline">Janela <select id="window"><option>10</option><option selected>30</option><option>60</option><option>120</option></select> s</label><button id="clearGraph">Limpar</button></div></div>
+<canvas id="liveChart" role="img" aria-label="Gráfico das medições ao longo do tempo"></canvas>
+<div class="metrics"><div><small>MÍNIMO</small><strong id="min">—</strong></div><div><small>MÁXIMO</small><strong id="max">—</strong></div><div><small>MÉDIA</small><strong id="avg">—</strong></div><div><small>AMOSTRAS</small><strong id="count">0</strong></div></div>
+<div class="section-title"><h2>Gravação contínua</h2><span id="manualStatus" class="tag">Inativa</span></div>
+<div class="inline wrap"><button id="manualStart" disabled>Iniciar gravação</button><button id="manualStop" disabled>Finalizar</button><button id="manualExport" disabled>CSV da gravação</button></div>
+<p class="hint">As amostras são registradas com timestamps reais de aquisição. Não substitui um osciloscópio.</p>
+</section>
+<section class="panel trigger">
+<div class="section-title"><h2>Captura por trigger</h2><span id="triggerStatus" class="tag">Inativo</span></div>
+<label>Nome da captura<input id="captureName" value="VREG_CAPTURE" maxlength="128"></label>
+<div class="field-grid"><label>Condição<select id="condition"><option value="rising">Acima do limite</option><option value="falling">Abaixo do limite</option><option value="absolute">Valor absoluto acima</option></select></label><label>Limite inicial<input id="start" type="number" step="any" value="0.2"></label><label>Limite de parada (abs.)<input id="stop" type="number" step="any" value="0.1"></label><label>Pré-trigger (s)<input id="pre" type="number" min="0" max="60" step="0.1" value="0.5"></label><label>Pós-trigger (s)<input id="post" type="number" min="0" max="600" step="0.1" value="0.5"></label><label>Duração máxima (s)<input id="maxTime" type="number" min="0.1" max="600" step="0.1" value="10"></label></div>
+<div class="inline wrap"><button id="arm" class="primary" disabled>Armar trigger</button><button id="captureNow" disabled>Capturar agora</button><button id="cancel" disabled>Cancelar</button></div>
+<canvas id="captureChart" role="img" aria-label="Prévia da captura por trigger"></canvas>
+<div class="metrics capture-metrics"><div><small>MÍN.</small><strong id="capMin">—</strong></div><div><small>MÁX.</small><strong id="capMax">—</strong></div><div><small>FINAL</small><strong id="capFinal">—</strong></div><div><small>DURAÇÃO</small><strong id="capDuration">—</strong></div></div>
+<div class="inline wrap"><button id="confirm" class="primary" disabled>Confirmar</button><button id="redo" disabled>Refazer</button><button id="discard" disabled>Descartar</button></div>
+<p class="hint">Os limites usam a unidade base da leitura atual (V, A, Ω etc.). A captura começa por condição de nível, não por detecção de borda.</p>
+</section>
+<section class="panel session">
+<div class="section-title"><h2>Sessão de diagnóstico</h2><span id="progress" class="tag">0 capturas</span></div>
+<div class="session-head"><label>Nome da sessão<input id="sessionName" value="Recording Session" maxlength="128"></label><div class="inline wrap"><button id="exportCSV">CSV</button><button id="exportJSON">JSON</button><button id="exportTXT">Resumo TXT</button><button id="restore">Importar JSON</button><input id="jsonFile" type="file" accept=".json,application/json" hidden><button id="resetSession" class="danger">Nova sessão</button></div></div>
+<div class="session-grid"><div><h3>Lista de VREGs</h3><label>Cole uma malha por linha<textarea id="vregPaste" rows="4" placeholder="+3V3_STBY&#10;+1V8_AON&#10;VDD_CPU"></textarea></label><button id="importVregs">Adicionar VREGs</button><div id="vregs" class="vreg-list"></div></div><div class="table-wrap"><h3>Capturas confirmadas</h3><table><thead><tr><th>Malha</th><th>Mín.</th><th>Máx.</th><th>Final</th><th>Origem</th><th>Ações</th></tr></thead><tbody id="captures"></tbody></table><p id="empty" class="hint">Nenhuma captura confirmada.</p></div></div>
+<p class="hint">Sessões confirmadas são salvas neste navegador quando o armazenamento local está disponível. Exporte JSON para manter uma cópia independente. Nenhum dado é enviado ao servidor.</p>
+</section>
+</div>
+<footer>VoltScope Web · Alpha experimental · Adaptado do VoltScope Bench / rusty_meter (Markus Krause, licença MIT). <a href="./LICENSE">Licença</a></footer>
+</main><script type="module" src="./app.mjs"></script>
+</body></html>
